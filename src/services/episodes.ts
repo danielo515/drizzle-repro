@@ -1,7 +1,7 @@
 import { PgDrizzle } from "@effect/sql-drizzle/Pg"
-import { asc, eq, isNotNull, isNull } from "drizzle-orm"
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm"
 import { Data, Effect } from "effect"
-import type { Episode, NewEpisode } from "../schemas/episodes"
+import type { NewEpisode } from "../schemas/episodes"
 import { episodes } from "../schemas/episodes.js"
 
 export interface EpisodeFilters {
@@ -64,7 +64,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -87,7 +87,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -99,22 +99,26 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
 
       const findAll = (filters?: EpisodeFilters) =>
         Effect.gen(function*() {
-          let query = db.select().from(episodes)
+          const conditions = []
 
           if (filters?.processed !== undefined) {
-            query = query.where(eq(episodes.processed, filters.processed))
+            conditions.push(eq(episodes.processed, filters.processed))
           }
 
           if (filters?.hasError !== undefined) {
             if (filters.hasError) {
-              query = query.where(isNotNull(episodes.processingError))
+              conditions.push(isNotNull(episodes.processingError))
             } else {
-              query = query.where(isNull(episodes.processingError))
+              conditions.push(isNull(episodes.processingError))
             }
           }
 
-          const result = yield* query.orderBy(asc(episodes.createdAt))
-          return result as Array<Episode>
+          const query = db.select().from(episodes)
+          const result = yield* (conditions.length > 0 
+            ? query.where(conditions.length === 1 ? conditions[0] : and(...conditions))
+            : query
+          ).orderBy(asc(episodes.createdAt))
+          return result
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -146,7 +150,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
