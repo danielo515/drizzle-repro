@@ -1,7 +1,7 @@
 import { PgDrizzle } from "@effect/sql-drizzle/Pg"
 import { asc, eq, isNotNull, isNull } from "drizzle-orm"
 import { Data, Effect } from "effect"
-import type { Episode, NewEpisode } from "../schemas/episodes"
+import type { NewEpisode } from "../schemas/episodes"
 import { episodes } from "../schemas/episodes.js"
 
 export interface EpisodeFilters {
@@ -64,7 +64,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -87,7 +87,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -114,7 +114,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
           }
 
           const result = yield* query.orderBy(asc(episodes.createdAt))
-          return result as Array<Episode>
+          return result
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(
@@ -146,7 +146,7 @@ export class EpisodesRepository extends Effect.Service<EpisodesRepository>()(
             )
           }
 
-          return result[0] as Episode
+          return result[0]
         }).pipe(
           Effect.catchTag("SqlError", (error) =>
             Effect.fail(

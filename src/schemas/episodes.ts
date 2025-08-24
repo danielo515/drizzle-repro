@@ -22,3 +22,5 @@ export const episodes = pgTable("episodes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 })
+
+export type NewEpisode = typeof episodes.$inferInsert
